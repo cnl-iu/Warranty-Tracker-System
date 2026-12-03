@@ -1,0 +1,19 @@
+/* ===== Permission / Form Label Visibility ===== */
+label, 
+.form-group label, 
+.checkbox label, 
+.radio label {
+    color: #ffffff !important; /* Force labels to be visible on dark backgrounds */
+}
+
+/* ===== Selector Headings ===== */
+.selector .selector-available h2,
+.selector .selector-chosen h2 {
+    color: #f0f0f0 !important; /* Light headings for dark UI */
+}
+
+/* ===== Selector Dropdown ===== */
+.selector select {
+    background-color: #2c2f33; /* Dark background */
+    color: #ffffff;            /* Light text */
+}

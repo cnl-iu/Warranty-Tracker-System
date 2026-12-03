@@ -1,0 +1,330 @@
+warranty_checker/
+├── db.sqlite3
+├── manage.py
+├── requirements.txt
+├── start_server.bat
+├── inventory/
+│   ├── admin.py
+│   ├── apps.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── resources.py
+│   ├── urls.py
+│   ├── views.py
+│   ├── __init__.py
+│   ├── migrations/
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_remove_item_date_delivered_remove_item_date_tested_and_more.py
+│   │   ├── 0003_delete_category_item_date_delivered_item_date_tested_and_more.py
+│   │   ├── __init__.py
+│   │   ├── __pycache__/
+│   │   │   ├── 0001_initial.cpython-310.pyc
+│   │   │   ├── 0002_remove_item_date_delivered_remove_item_date_tested_and_more.cpython-310.pyc
+│   │   │   ├── 0003_delete_category_item_date_delivered_item_date_tested_and_more.cpython-310.pyc
+│   │   │   ├── __init__.cpython-310.pyc
+│   ├── static/
+│   │   ├── css/
+│   │   │   ├── admin_fix.css
+│   ├── templates/
+│   │   ├── inventory/
+│   │   │   ├── add_item.html
+│   │   │   ├── index.html
+│   │   │   ├── inventory_list.html
+│   ├── __pycache__/
+│   │   ├── admin.cpython-310.pyc
+│   │   ├── apps.cpython-310.pyc
+│   │   ├── forms.cpython-310.pyc
+│   │   ├── models.cpython-310.pyc
+│   │   ├── resources.cpython-310.pyc
+│   │   ├── urls.cpython-310.pyc
+│   │   ├── views.cpython-310.pyc
+│   │   ├── __init__.cpython-310.pyc
+├── static/
+│   ├── admin/
+│   │   ├── js/
+│   │   │   ├── popup_error.js
+│   ├── images/
+│   │   ├── background.jpg
+│   │   ├── background.png
+│   │   ├── favicon.ico
+│   │   ├── LOGIN.png
+│   │   ├── logo.png
+│   │   ├── logo_dark.png
+├── staticfiles/
+│   ├── admin/
+│   │   ├── css/
+│   │   │   ├── autocomplete.css
+│   │   │   ├── base.css
+│   │   │   ├── changelists.css
+│   │   │   ├── dark_mode.css
+│   │   │   ├── dashboard.css
+│   │   │   ├── forms.css
+│   │   │   ├── login.css
+│   │   │   ├── nav_sidebar.css
+│   │   │   ├── responsive.css
+│   │   │   ├── responsive_rtl.css
+│   │   │   ├── rtl.css
+│   │   │   ├── unusable_password_field.css
+│   │   │   ├── widgets.css
+│   │   │   ├── vendor/
+│   │   │   │   ├── select2/
+│   │   │   │   │   ├── LICENSE-SELECT2.md
+│   │   │   │   │   ├── select2.css
+│   │   │   │   │   ├── select2.min.css
+│   │   ├── img/
+│   │   │   ├── calendar-icons.svg
+│   │   │   ├── icon-addlink.svg
+│   │   │   ├── icon-alert.svg
+│   │   │   ├── icon-calendar.svg
+│   │   │   ├── icon-changelink.svg
+│   │   │   ├── icon-clock.svg
+│   │   │   ├── icon-deletelink.svg
+│   │   │   ├── icon-hidelink.svg
+│   │   │   ├── icon-no.svg
+│   │   │   ├── icon-unknown-alt.svg
+│   │   │   ├── icon-unknown.svg
+│   │   │   ├── icon-viewlink.svg
+│   │   │   ├── icon-yes.svg
+│   │   │   ├── inline-delete.svg
+│   │   │   ├── LICENSE
+│   │   │   ├── README.txt
+│   │   │   ├── search.svg
+│   │   │   ├── selector-icons.svg
+│   │   │   ├── sorting-icons.svg
+│   │   │   ├── tooltag-add.svg
+│   │   │   ├── tooltag-arrowright.svg
+│   │   │   ├── gis/
+│   │   │   │   ├── move_vertex_off.svg
+│   │   │   │   ├── move_vertex_on.svg
+│   │   ├── js/
+│   │   │   ├── actions.js
+│   │   │   ├── autocomplete.js
+│   │   │   ├── calendar.js
+│   │   │   ├── cancel.js
+│   │   │   ├── change_form.js
+│   │   │   ├── collapse.js
+│   │   │   ├── core.js
+│   │   │   ├── filters.js
+│   │   │   ├── inlines.js
+│   │   │   ├── jquery.init.js
+│   │   │   ├── nav_sidebar.js
+│   │   │   ├── popup_error.js
+│   │   │   ├── popup_response.js
+│   │   │   ├── prepopulate.js
+│   │   │   ├── prepopulate_init.js
+│   │   │   ├── SelectBox.js
+│   │   │   ├── SelectFilter2.js
+│   │   │   ├── theme.js
+│   │   │   ├── unusable_password_field.js
+│   │   │   ├── urlify.js
+│   │   │   ├── admin/
+│   │   │   │   ├── DateTimeShortcuts.js
+│   │   │   │   ├── RelatedObjectLookups.js
+│   │   │   ├── vendor/
+│   │   │   │   ├── jquery/
+│   │   │   │   │   ├── jquery.js
+│   │   │   │   │   ├── jquery.min.js
+│   │   │   │   │   ├── LICENSE.txt
+│   │   │   │   ├── select2/
+│   │   │   │   │   ├── LICENSE.md
+│   │   │   │   │   ├── select2.full.js
+│   │   │   │   │   ├── select2.full.min.js
+│   │   │   │   │   ├── i18n/
+│   │   │   │   │   │   ├── af.js
+│   │   │   │   │   │   ├── ar.js
+│   │   │   │   │   │   ├── az.js
+│   │   │   │   │   │   ├── bg.js
+│   │   │   │   │   │   ├── bn.js
+│   │   │   │   │   │   ├── bs.js
+│   │   │   │   │   │   ├── ca.js
+│   │   │   │   │   │   ├── cs.js
+│   │   │   │   │   │   ├── da.js
+│   │   │   │   │   │   ├── de.js
+│   │   │   │   │   │   ├── dsb.js
+│   │   │   │   │   │   ├── el.js
+│   │   │   │   │   │   ├── en.js
+│   │   │   │   │   │   ├── es.js
+│   │   │   │   │   │   ├── et.js
+│   │   │   │   │   │   ├── eu.js
+│   │   │   │   │   │   ├── fa.js
+│   │   │   │   │   │   ├── fi.js
+│   │   │   │   │   │   ├── fr.js
+│   │   │   │   │   │   ├── gl.js
+│   │   │   │   │   │   ├── he.js
+│   │   │   │   │   │   ├── hi.js
+│   │   │   │   │   │   ├── hr.js
+│   │   │   │   │   │   ├── hsb.js
+│   │   │   │   │   │   ├── hu.js
+│   │   │   │   │   │   ├── hy.js
+│   │   │   │   │   │   ├── id.js
+│   │   │   │   │   │   ├── is.js
+│   │   │   │   │   │   ├── it.js
+│   │   │   │   │   │   ├── ja.js
+│   │   │   │   │   │   ├── ka.js
+│   │   │   │   │   │   ├── km.js
+│   │   │   │   │   │   ├── ko.js
+│   │   │   │   │   │   ├── lt.js
+│   │   │   │   │   │   ├── lv.js
+│   │   │   │   │   │   ├── mk.js
+│   │   │   │   │   │   ├── ms.js
+│   │   │   │   │   │   ├── nb.js
+│   │   │   │   │   │   ├── ne.js
+│   │   │   │   │   │   ├── nl.js
+│   │   │   │   │   │   ├── pl.js
+│   │   │   │   │   │   ├── ps.js
+│   │   │   │   │   │   ├── pt-BR.js
+│   │   │   │   │   │   ├── pt.js
+│   │   │   │   │   │   ├── ro.js
+│   │   │   │   │   │   ├── ru.js
+│   │   │   │   │   │   ├── sk.js
+│   │   │   │   │   │   ├── sl.js
+│   │   │   │   │   │   ├── sq.js
+│   │   │   │   │   │   ├── sr-Cyrl.js
+│   │   │   │   │   │   ├── sr.js
+│   │   │   │   │   │   ├── sv.js
+│   │   │   │   │   │   ├── th.js
+│   │   │   │   │   │   ├── tk.js
+│   │   │   │   │   │   ├── tr.js
+│   │   │   │   │   │   ├── uk.js
+│   │   │   │   │   │   ├── vi.js
+│   │   │   │   │   │   ├── zh-CN.js
+│   │   │   │   │   │   ├── zh-TW.js
+│   │   │   │   ├── xregexp/
+│   │   │   │   │   ├── LICENSE.txt
+│   │   │   │   │   ├── xregexp.js
+│   │   │   │   │   ├── xregexp.min.js
+│   ├── css/
+│   │   ├── admin_fix.css
+│   ├── images/
+│   │   ├── background.jpg
+│   │   ├── background.png
+│   │   ├── favicon.ico
+│   │   ├── LOGIN.png
+│   │   ├── logo.png
+│   │   ├── logo_dark.png
+│   ├── import_export/
+│   │   ├── export.css
+│   │   ├── export_selectable_fields.js
+│   │   ├── guess_format.js
+│   │   ├── import.css
+│   ├── jazzmin/
+│   │   ├── css/
+│   │   │   ├── main.css
+│   │   ├── img/
+│   │   │   ├── calendar-icons.svg
+│   │   │   ├── default-log.svg
+│   │   │   ├── default.jpg
+│   │   │   ├── icon-calendar.svg
+│   │   │   ├── icon-changelink.svg
+│   │   │   ├── selector-icons.svg
+│   │   ├── js/
+│   │   │   ├── change_form.js
+│   │   │   ├── change_list.js
+│   │   │   ├── main.js
+│   │   │   ├── related-modal.js
+│   │   │   ├── ui-builder.js
+│   │   ├── plugins/
+│   │   │   ├── bootstrap-show-modal/
+│   │   │   │   ├── bootstrap-show-modal.min.js
+│   ├── vendor/
+│   │   ├── adminlte/
+│   │   │   ├── css/
+│   │   │   │   ├── adminlte.min.css
+│   │   │   │   ├── adminlte.min.css.map
+│   │   │   ├── img/
+│   │   │   │   ├── AdminLTELogo.png
+│   │   │   │   ├── icons.png
+│   │   │   │   ├── user2-160x160.jpg
+│   │   │   ├── js/
+│   │   │   │   ├── adminlte.min.js
+│   │   │   │   ├── adminlte.min.js.map
+│   │   ├── bootstrap/
+│   │   │   ├── js/
+│   │   │   │   ├── bootstrap.min.js
+│   │   │   │   ├── bootstrap.min.js.map
+│   │   ├── bootswatch/
+│   │   │   ├── cerulean/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── cosmo/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── cyborg/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── darkly/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── default/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── flatly/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── journal/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── litera/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── lumen/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── lux/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── materia/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── minty/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── pulse/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── sandstone/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── simplex/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── sketchy/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── slate/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── solar/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── spacelab/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── superhero/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── united/
+│   │   │   │   ├── bootstrap.min.css
+│   │   │   ├── yeti/
+│   │   │   │   ├── bootstrap.min.css
+│   │   ├── fontawesome-free/
+│   │   │   ├── css/
+│   │   │   │   ├── all.min.css
+│   │   │   ├── webfonts/
+│   │   │   │   ├── fa-brands-400.eot
+│   │   │   │   ├── fa-brands-400.svg
+│   │   │   │   ├── fa-brands-400.ttf
+│   │   │   │   ├── fa-brands-400.woff
+│   │   │   │   ├── fa-brands-400.woff2
+│   │   │   │   ├── fa-regular-400.eot
+│   │   │   │   ├── fa-regular-400.svg
+│   │   │   │   ├── fa-regular-400.ttf
+│   │   │   │   ├── fa-regular-400.woff
+│   │   │   │   ├── fa-regular-400.woff2
+│   │   │   │   ├── fa-solid-900.eot
+│   │   │   │   ├── fa-solid-900.svg
+│   │   │   │   ├── fa-solid-900.ttf
+│   │   │   │   ├── fa-solid-900.woff
+│   │   │   │   ├── fa-solid-900.woff2
+│   │   │   │   ├── fa-v4compatibility.ttf
+│   │   │   │   ├── fa-v4compatibility.woff2
+│   │   ├── select2/
+│   │   │   ├── css/
+│   │   │   │   ├── select2.min.css
+│   │   │   ├── js/
+│   │   │   │   ├── select2.min.js
+├── templates/
+│   ├── 403.html
+│   ├── base.html
+│   ├── permission_denied.html
+│   ├── admin/
+│   │   ├── inventory/
+│   │   │   ├── item/
+│   │   │   │   ├── change_list.html
+├── venv/
+├── warranty_checker/
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── views.py
+│   ├── wsgi.py

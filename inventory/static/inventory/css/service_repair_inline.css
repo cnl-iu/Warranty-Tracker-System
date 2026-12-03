@@ -1,0 +1,6 @@
+/* Optional: hover effect for trash icon */
+.trash-icon:hover {
+    color: darkred;
+    transform: scale(1.2);
+    transition: 0.2s;
+}

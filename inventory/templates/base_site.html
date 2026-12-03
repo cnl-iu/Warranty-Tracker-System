@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<!-- Optional: Custom popup styling (if exists) -->
+<link rel="stylesheet" href="{% static 'inventory/css/force_logout_popup.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<!-- ✅ JS for duplicate login popup -->
+{% if user.is_authenticated %}
+<script src="{% static 'inventory/js/force_logout_popup.js' %}"></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{{ block.super }}
+
+<!-- ✅ If session was forcefully logged out -->
+{% if request.session.force_logout_message %}
+<div id="forceLogoutPopup" class="force-logout-popup"
+     style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; justify-content: center;
+            align-items: center; z-index: 3000;">
+  <div class="force-logout-content bg-white p-4 rounded text-center shadow" 
+       style="max-width: 400px;">
+    <h3>⚠️ Session Terminated</h3>
+    <p>{{ request.session.force_logout_message }}</p>
+    <button id="closeForceLogoutBtn" class="btn btn-danger mt-2">OK</button>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const popup = document.getElementById("forceLogoutPopup");
+  const btn = document.getElementById("closeForceLogoutBtn");
+  if (popup && btn) {
+    btn.addEventListener("click", () => popup.remove());
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

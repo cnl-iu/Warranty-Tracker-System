@@ -1,0 +1,14 @@
+python manage.py shell
+
+from inventory.models import Item
+from datetime import date, timedelta
+
+Item.objects.create(
+    serial_number='EXPIRY-TEST-001',
+    model_name='Test Item',
+    category='Printer',
+    company='Test Company',
+    purchase_date=date.today() - timedelta(days=335),
+    warranty_months=12,
+    status='Warranty'
+)

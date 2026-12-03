@@ -1,0 +1,12 @@
+#image-preview img {
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    margin: 2px;
+}
+#doc-preview span {
+    background: #f0f0f0;
+    padding: 2px 4px;
+    border-radius: 3px;
+    margin: 2px;
+    display: inline-block;
+}

@@ -1,0 +1,16 @@
+# ===================================================================
+# REQUIRED PACKAGES FOR QR CODE FEATURE
+# ===================================================================
+
+# QR Code Generation
+qrcode==7.4.2
+Pillow==10.2.0
+
+# PDF Generation
+reportlab==4.0.9
+
+# Install these packages with:
+# pip install qrcode Pillow reportlab
+
+# OR install all at once:
+# pip install -r qr_requirements.txt

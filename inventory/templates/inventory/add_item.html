@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Item | Warranty Checker{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3 class="mb-4"><i class="bi bi-plus-circle"></i> Add New Item</h3>
+
+        <form method="POST" id="addItemForm" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <!-- Serial Number -->
+            <div class="mb-3">
+                {{ form.serial_number.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.serial_number|add_class:"form-control" }}
+                <div class="invalid-feedback">Please provide a Serial Number.</div>
+            </div>
+
+            <!-- Model Name -->
+            <div class="mb-3">
+                {{ form.model_name.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.model_name|add_class:"form-control" }}
+                <div class="invalid-feedback">Please provide a Model Name.</div>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3">
+                {{ form.category.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.category|add_class:"form-select" }}
+                <div class="invalid-feedback">Please select a Category.</div>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+                {{ form.status.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.status|add_class:"form-select" }}
+                <div class="form-text text-muted">Statuses: Warranty, Expired, Borrow, Returned (green)</div>
+            </div>
+
+            <!-- Purchase Date -->
+            <div class="mb-3">
+                {{ form.purchase_date.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.purchase_date|add_class:"form-control" }}
+            </div>
+
+            <!-- Warranty Months -->
+            <div class="mb-3">
+                {{ form.warranty_months.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.warranty_months|add_class:"form-control" }}
+            </div>
+
+            <!-- Warranty Expiry (AUTO-FILLED + Colored + Readonly) -->
+            <div class="mb-3">
+                {{ form.warranty_expiry.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.warranty_expiry|add_class:"form-control" }}
+                <div class="form-text text-muted">Auto-calculated based on Purchase Date & Warranty Months. Green = valid, Red = expired</div>
+            </div>
+
+            <!-- Dynamic Fields by Category -->
+            <div id="dynamic-fields"></div>
+
+            <!-- Common Fields -->
+            <div class="mb-3">
+                {{ form.company.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.company|add_class:"form-control" }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.prepared_by.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.prepared_by|add_class:"form-control" }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.remarks.label_tag(attrs={'class':'form-label fw-semibold'}) }}
+                {{ form.remarks|add_class:"form-control" }}
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end">
+                <button type="reset" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Save Item
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* =============== CATEGORY DYNAMIC FIELDS =============== */
+const categoryFields = {
+    Printer: [
+        {name: 'part_no', label: 'Part No.', type: 'text'},
+        {name: 'print_head_no', label: 'Print Head No.', type: 'text'},
+        {name: 'dual_sided', label: 'Printer Type', type: 'select', options: ['Single Sided', 'Dual Sided']},
+        {name: 'date_tested', label: 'Date Tested', type: 'date'},
+        {name: 'date_delivered', label: 'Date Delivered', type: 'date'}
+    ],
+    Biometrics: [
+        {name: 'date_tested', label: 'Date Tested', type: 'date'},
+        {name: 'date_delivered', label: 'Date Delivered', type: 'date'}
+    ],
+    Turnstile: [
+        {name: 'date_tested', label: 'Date Tested', type: 'date'},
+        {name: 'date_delivered', label: 'Date Delivered', type: 'date'}
+    ]
+};
+
+const categorySelect = document.getElementById("id_category");
+const dynamicFields = document.getElementById("dynamic-fields");
+
+function renderFields(category) {
+    dynamicFields.innerHTML = '';
+    if (!category) return;
+
+    const fields = categoryFields[category] || [];
+    fields.forEach(field => {
+        let inputHTML = '';
+        if (field.type === 'select') {
+            inputHTML = `<select id="id_${field.name}" name="${field.name}" class="form-select">
+                <option value="" selected disabled>-- Select ${field.label} --</option>
+                ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+            </select>`;
+        } else {
+            inputHTML = `<input type="${field.type}" id="id_${field.name}" name="${field.name}" class="form-control">`;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mb-3';
+        wrapper.innerHTML = `<label for="id_${field.name}" class="form-label fw-semibold">${field.label}</label>${inputHTML}`;
+        dynamicFields.appendChild(wrapper);
+    });
+}
+
+categorySelect.addEventListener('change', () => {
+    renderFields(categorySelect.value);
+});
+
+/* =============== WARRANTY AUTOFILL & COLOR SCRIPT =============== */
+(function () {
+    function setupWarrantyAutofill() {
+        const purchaseDate = document.querySelector("input[name$='purchase_date']");
+        const warrantyMonths = document.querySelector("input[name$='warranty_months']");
+        const expiryFields = document.querySelectorAll("input[name$='warranty_expiry']");
+        const warrantyExpiry = expiryFields[0];
+        const statusField = document.querySelector("select[name$='status']");
+
+        if (!purchaseDate || !warrantyMonths || !warrantyExpiry || !statusField) return false;
+
+        warrantyExpiry.style.display = "block";
+        warrantyExpiry.readOnly = true;
+
+        function applyColor() {
+            if (!warrantyExpiry.value) {
+                warrantyExpiry.style.background = "#ffffff";
+                return;
+            }
+            const today = new Date();
+            const expiry = new Date(warrantyExpiry.value);
+
+            if (statusField.value === "Returned") {
+                warrantyExpiry.style.background = "#d4ffd4"; // green for returned
+            } else {
+                warrantyExpiry.style.background = expiry >= today ? "#d4ffd4" : "#ffd6d6";
+            }
+        }
+
+        function calculateExpiry() {
+            const purchaseValue = purchaseDate.value;
+            const monthsValue = parseInt(warrantyMonths.value);
+
+            if (!purchaseValue || isNaN(monthsValue)) {
+                warrantyExpiry.value = "";
+                applyColor();
+                return;
+            }
+
+            const [year, month, day] = purchaseValue.split("-").map(Number);
+            const d = new Date(year, month - 1, day);
+            d.setMonth(d.getMonth() + monthsValue);
+
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+
+            warrantyExpiry.value = `${yyyy}-${mm}-${dd}`;
+            applyColor();
+        }
+
+        purchaseDate.addEventListener("input", calculateExpiry);
+        warrantyMonths.addEventListener("input", calculateExpiry);
+        statusField.addEventListener("change", calculateExpiry);
+
+        calculateExpiry();
+        return true;
+    }
+
+    const observer = new MutationObserver(() => {
+        if (setupWarrantyAutofill()) observer.disconnect();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+})();
+
+/* =============== BOOTSTRAP VALIDATION =============== */
+(() => {
+    'use strict';
+    const form = document.getElementById('addItemForm');
+    form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+})();
+</script>
+{% endblock %}

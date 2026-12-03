@@ -1,0 +1,287 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+.search-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+.search-box {
+    margin-bottom: 30px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    transition: border-color 0.3s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #417690;
+}
+
+.search-stats {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #555;
+}
+
+.results-section {
+    margin-bottom: 30px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.section-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-header i {
+    margin-right: 10px;
+}
+
+.count-badge {
+    background: rgba(255,255,255,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.result-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-item:hover {
+    background-color: #f8f9fa;
+}
+
+.result-item a {
+    text-decoration: none;
+    color: #417690;
+    font-weight: 600;
+    font-size: 16px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.result-item a:hover {
+    color: #2c5aa0;
+    text-decoration: underline;
+}
+
+.result-details {
+    color: #666;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.result-details span {
+    margin-right: 15px;
+}
+
+.result-details .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 5px;
+}
+
+.badge-warranty { background: #d4edda; color: #155724; }
+.badge-expired { background: #f8d7da; color: #721c24; }
+.badge-pending { background: #fff3cd; color: #856404; }
+.badge-completed { background: #d1ecf1; color: #0c5460; }
+.badge-approved { background: #d4edda; color: #155724; }
+.badge-rejected { background: #f8d7da; color: #721c24; }
+
+.no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.no-results i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    color: #ddd;
+}
+
+.no-results p {
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.section-items { background: #667eea; }
+.section-service { background: #f093fb; }
+.section-rma { background: #4facfe; }
+.section-trade { background: #43e97b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <!-- Search Box -->
+    <div class="search-box">
+        <form method="GET" action="{% url 'global_search' %}">
+            <input 
+                type="text" 
+                name="q" 
+                value="{{ query }}" 
+                placeholder=" Wag mo dito hanapin forever mo!. . . " 
+                autofocus
+                required
+            >
+        </form>
+    </div>
+
+    {% if query %}
+        <!-- Search Statistics -->
+        <div class="search-stats">
+            <strong>Search results for:</strong> "{{ query }}" 
+            | <strong>{{ total_results }}</strong> result{{ total_results|pluralize }} found
+        </div>
+
+        {% if total_results > 0 %}
+            <!-- Items Results -->
+            {% if items %}
+            <div class="results-section">
+                <div class="section-header section-items">
+                    <span><i class="fas fa-print"></i> Items</span>
+                    <span class="count-badge">{{ items.count }}</span>
+                </div>
+                {% for item in items %}
+                <div class="result-item">
+                    <a href="{% url 'admin:inventory_item_change' item.id %}">
+                        {{ item.serial_number }} - {{ item.model_name }}
+                    </a>
+                    <div class="result-details">
+                        <span><strong>Category:</strong> {{ item.category }}</span>
+                        <span><strong>Company:</strong> {{ item.company }}</span>
+                        <span><strong>Purchase Date:</strong> {{ item.purchase_date|date:"M d, Y" }}</span>
+                        <span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Service Repairs Results -->
+            {% if service_repairs %}
+            <div class="results-section">
+                <div class="section-header section-service">
+                    <span><i class="fas fa-tools"></i> Service Repairs</span>
+                    <span class="count-badge">{{ service_repairs.count }}</span>
+                </div>
+                {% for repair in service_repairs %}
+                <div class="result-item">
+                    <a href="{% url 'admin:inventory_servicerepair_change' repair.id %}">
+                        {{ repair.unit_model }} - {{ repair.serial_number }}
+                    </a>
+                    <div class="result-details">
+                        <span><strong>Company:</strong> {{ repair.company }}</span>
+                        <span><strong>Received:</strong> {{ repair.received_date|date:"M d, Y" }}</span>
+                        {% if repair.date_release %}
+                        <span><strong>Released:</strong> {{ repair.date_release|date:"M d, Y" }}</span>
+                        {% endif %}
+                        <span class="badge badge-{{ repair.status|lower|cut:" " }}">{{ repair.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- RMA Results -->
+            {% if rma_records %}
+            <div class="results-section">
+                <div class="section-header section-rma">
+                    <span><i class="fas fa-undo-alt"></i> RMA Records</span>
+                    <span class="count-badge">{{ rma_records.count }}</span>
+                </div>
+                {% for rma in rma_records %}
+                <div class="result-item">
+                    <a href="{% url 'admin:inventory_rma_change' rma.id %}">
+                        RMA #{{ rma.rma_number }} - {{ rma.unit_model }}
+                    </a>
+                    <div class="result-details">
+                        <span><strong>Serial:</strong> {{ rma.serial_number }}</span>
+                        <span><strong>Company:</strong> {{ rma.company }}</span>
+                        {% if rma.customer_name %}
+                        <span><strong>Customer:</strong> {{ rma.customer_name }}</span>
+                        {% endif %}
+                        <span><strong>Received:</strong> {{ rma.received_date|date:"M d, Y" }}</span>
+                        <span class="badge badge-{{ rma.status|lower }}">{{ rma.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Trade-Ins Results -->
+            {% if trade_ins %}
+            <div class="results-section">
+                <div class="section-header section-trade">
+                    <span><i class="fas fa-exchange-alt"></i> Trade-Ins</span>
+                    <span class="count-badge">{{ trade_ins.count }}</span>
+                </div>
+                {% for trade in trade_ins %}
+                <div class="result-item">
+                    <a href="{% url 'admin:inventory_tradein_change' trade.id %}">
+                        {{ trade.model_name }} - {{ trade.serial_number }}
+                    </a>
+                    <div class="result-details">
+                        <span><strong>Company:</strong> {{ trade.company }}</span>
+                        <span><strong>Trade-In Date:</strong> {{ trade.trade_in_date|date:"M d, Y" }}</span>
+                        <span class="badge badge-{{ trade.status|lower }}">{{ trade.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- No Results -->
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p><strong>No results found</strong></p>
+                <p>Try different keywords or check your spelling</p>
+                <p>---- Wag mo na ipilit kung wala! ----</p>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="no-results">
+            <i class="fas fa-search"></i>
+            <p><strong>Global Search</strong></p>
+            <p>Search across Items, Service Repairs, RMA, and Trade-Ins</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

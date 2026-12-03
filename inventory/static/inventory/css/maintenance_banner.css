@@ -1,0 +1,4 @@
+/* Push admin content below the fixed banner */
+body {
+    padding-top: 50px; /* adjust based on banner height */
+}

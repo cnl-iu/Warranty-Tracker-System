@@ -1,0 +1,29 @@
+<!-- permission_denied.html -->
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div id="permissionDeniedModal" class="modal fade" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius: 12px;">
+      <div class="modal-header" style="background-color: #f8d7da; color: #721c24;">
+        <h5 class="modal-title">🚫 Access Denied</h5>
+      </div>
+      <div class="modal-body" style="padding: 20px; color: #333;">
+        <p>You don’t have permission to access this page.<br>
+           Please contact your system administrator if you believe this is an error.</p>
+      </div>
+      <div class="modal-footer">
+        <a href="{% url 'admin:index' %}" class="btn btn-primary">🔙 Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Automatically show the modal when page loads
+  document.addEventListener("DOMContentLoaded", function() {
+    const modal = new bootstrap.Modal(document.getElementById("permissionDeniedModal"));
+    modal.show();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,778 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}QR Code Scanner{% endblock %}
+
+{% block extrastyle %}
+<style>
+    .qr-scanner-page {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .scanner-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .scanner-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 2em;
+    }
+    
+    .scanner-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .scanner-controls {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .scan-button, .upload-button {
+        background: #417690;
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        margin: 10px;
+    }
+    
+    .scan-button:hover:not(:disabled), .upload-button:hover:not(:disabled) {
+        background: #2d5266;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(65, 118, 144, 0.3);
+    }
+    
+    .scan-button:disabled, .upload-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .upload-button {
+        background: #28a745;
+    }
+    
+    .upload-button:hover:not(:disabled) {
+        background: #218838;
+    }
+    
+    .stop-button {
+        background: #ba2121;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 15px;
+    }
+    
+    .stop-button:hover {
+        background: #8b1919;
+    }
+    
+    #qr-video-container {
+        margin-top: 20px;
+    }
+    
+    #qr-video {
+        width: 100%;
+        max-width: 500px;
+        border: 3px solid #417690;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+    
+    #qr-file-input {
+        display: none;
+    }
+    
+    .scanner-status {
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-weight: bold;
+        text-align: center;
+        display: none;
+    }
+    
+    .scanner-status.active {
+        display: block;
+    }
+    
+    .scanner-status.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .scanner-status.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .scanner-status.scanning {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+    
+    .result-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        padding: 25px;
+        margin-bottom: 20px;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .result-card.item { border-left: 5px solid #28a745; }
+    .result-card.servicerepair { border-left: 5px solid #ffc107; }
+    .result-card.rma { border-left: 5px solid #dc3545; }
+    .result-card.tradein { border-left: 5px solid #17a2b8; }
+    
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+        gap: 10px;
+    }
+    
+    .result-header h2 {
+        margin: 0;
+        font-size: 1.5em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .model-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.7em;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .model-badge.item { background: #28a745; }
+    .model-badge.servicerepair { background: #ffc107; color: #333; }
+    .model-badge.rma { background: #dc3545; }
+    .model-badge.tradein { background: #17a2b8; }
+    
+    .data-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .data-field {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid #417690;
+    }
+    
+    .data-field-label {
+        font-size: 0.85em;
+        color: #6c757d;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+    
+    .data-field-value {
+        font-size: 1.1em;
+        color: #212529;
+        word-wrap: break-word;
+    }
+    
+    .action-buttons {
+        margin-top: 25px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .edit-button {
+        background: #417690;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+    
+    .edit-button:hover {
+        background: #2d5266;
+        color: white;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+    
+    .scan-again-button {
+        background: #6c757d;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    
+    .scan-again-button:hover {
+        background: #5a6268;
+    }
+    
+    .not-found-card {
+        background: #fff3cd;
+        border: 2px solid #ffc107;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    .not-found-card h2 {
+        color: #856404;
+        margin-bottom: 15px;
+    }
+    
+    /* Debug Console */
+    .debug-console {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 12px;
+        max-height: 400px;
+        overflow-y: auto;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+    }
+    
+    .debug-header {
+        color: #569cd6;
+        font-weight: bold;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .debug-clear {
+        background: #e53e3e;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 10px;
+        transition: all 0.2s;
+    }
+    
+    .debug-clear:hover {
+        background: #c62828;
+    }
+    
+    .debug-entry {
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #252526;
+        border-radius: 4px;
+        border-left: 3px solid #569cd6;
+    }
+    
+    .debug-entry.error {
+        border-left-color: #f44336;
+    }
+    
+    .debug-entry.success {
+        border-left-color: #4caf50;
+    }
+    
+    .debug-entry.warning {
+        border-left-color: #ffc107;
+    }
+    
+    .debug-timestamp {
+        color: #858585;
+        font-size: 10px;
+        margin-bottom: 5px;
+    }
+    
+    .debug-label {
+        color: #4ec9b0;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .debug-json {
+        background: #1e1e1e;
+        padding: 8px;
+        border-radius: 4px;
+        margin-top: 5px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+    
+    .json-key {
+        color: #9cdcfe;
+    }
+    
+    .json-string {
+        color: #ce9178;
+    }
+    
+    .json-number {
+        color: #b5cea8;
+    }
+    
+    .json-boolean {
+        color: #569cd6;
+    }
+    
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+        .qr-scanner-page {
+            padding: 10px;
+        }
+        
+        .scanner-header h1 {
+            font-size: 1.5em;
+        }
+        
+        .scanner-controls {
+            padding: 15px;
+        }
+        
+        .scan-button, .upload-button {
+            padding: 12px 25px;
+            font-size: 16px;
+            width: 100%;
+            justify-content: center;
+            margin: 5px 0;
+        }
+        
+        .data-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .result-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .edit-button, .scan-again-button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="qr-scanner-page">
+    <div class="scanner-header">
+        <h1>📱 QR Code Scanner</h1>
+        <p>Scan QR codes with camera or upload image</p>
+    </div>
+    
+    <div class="scanner-controls">
+        <button type="button" id="qr-scan-button" class="scan-button">
+            <span style="font-size: 1.5em;">📷</span>
+            Scan with Camera
+        </button>
+        
+        <button type="button" id="qr-upload-button" class="upload-button" onclick="document.getElementById('qr-file-input').click()">
+            <span style="font-size: 1.5em;">📂</span>
+            Upload QR Image
+        </button>
+        <input type="file" id="qr-file-input" accept="image/*" />
+        
+        <div id="qr-scanner-status" class="scanner-status"></div>
+        
+        <div id="qr-video-container" style="display: none;">
+            <div id="qr-video"></div>
+            <br>
+            <button type="button" id="qr-stop-button" class="stop-button">
+                Stop Camera
+            </button>
+        </div>
+    </div>
+    
+    <div id="results-container"></div>
+    
+    <!-- Debug Console -->
+    <div class="debug-console">
+        <div class="debug-header">
+            <span>🔍 Debug Console</span>
+            <button class="debug-clear" onclick="clearDebug()">Clear</button>
+        </div>
+        <div id="debug-output"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script type="text/javascript">
+(function() {
+    let html5QrCode = null;
+    let isScanning = false;
+    
+    const scanButton = document.getElementById('qr-scan-button');
+    const uploadButton = document.getElementById('qr-upload-button');
+    const fileInput = document.getElementById('qr-file-input');
+    const stopButton = document.getElementById('qr-stop-button');
+    const videoContainer = document.getElementById('qr-video-container');
+    const statusDiv = document.getElementById('qr-scanner-status');
+    const resultsContainer = document.getElementById('results-container');
+    const debugOutput = document.getElementById('debug-output');
+    
+    // Debug functions
+    window.clearDebug = function() {
+        debugOutput.innerHTML = '';
+        debug('🧹 Debug Cleared', 'Console cleared by user');
+    };
+    
+    function formatJSON(obj) {
+        const json = JSON.stringify(obj, null, 2);
+        return json
+            .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+            .replace(/: "([^"]*)"/g, ': <span class="json-string">"$1"</span>')
+            .replace(/: (\d+)/g, ': <span class="json-number">$1</span>')
+            .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>');
+    }
+    
+    function debug(label, data, type = 'info') {
+        const time = new Date().toLocaleTimeString();
+        const entry = document.createElement('div');
+        entry.className = `debug-entry ${type}`;
+        
+        let content = `
+            <div class="debug-timestamp">[${time}]</div>
+            <div class="debug-label">${label}</div>
+        `;
+        
+        if (data !== null && data !== undefined) {
+            if (typeof data === 'object') {
+                content += `<div class="debug-json">${formatJSON(data)}</div>`;
+            } else {
+                content += `<div class="debug-json">${data}</div>`;
+            }
+        }
+        
+        entry.innerHTML = content;
+        debugOutput.appendChild(entry);
+        debugOutput.scrollTop = debugOutput.scrollHeight;
+        
+        console.log(`[${label}]`, data || '');
+    }
+    
+    debug('🚀 Scanner Initialized', 'Ready to scan QR codes!', 'success');
+    
+    // Camera scan button
+    scanButton.addEventListener('click', startScanning);
+    stopButton.addEventListener('click', stopScanning);
+    
+    // File upload
+    fileInput.addEventListener('change', handleFileUpload);
+    
+    function startScanning() {
+        if (isScanning) return;
+        
+        debug('📷 Camera Start Request', 'User clicked Scan with Camera');
+        showStatus('Starting camera...', 'scanning');
+        videoContainer.style.display = 'block';
+        
+        html5QrCode = new Html5Qrcode("qr-video");
+        
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+        
+        // Try back camera first (better for mobile QR scanning)
+        html5QrCode.start(
+            { facingMode: "environment" },
+            config,
+            onScanSuccess,
+            onScanError
+        ).catch((err) => {
+            debug('⚠️ Back Camera Failed', 'Trying front camera...', 'warning');
+            // Fallback to front camera
+            html5QrCode.start(
+                { facingMode: "user" },
+                config,
+                onScanSuccess,
+                onScanError
+            ).catch((err2) => {
+                debug('❌ Camera Access Failed', err2.message, 'error');
+                showStatus('❌ Cannot access camera. Use "Upload QR Image" instead.', 'error');
+                videoContainer.style.display = 'none';
+            });
+        }).then(() => {
+            isScanning = true;
+            showStatus('📷 Scanning... Point camera at QR code', 'scanning');
+            scanButton.disabled = true;
+            debug('✅ Camera Started', 'Scanning for QR codes...', 'success');
+        });
+    }
+    
+    function stopScanning() {
+        if (html5QrCode && isScanning) {
+            html5QrCode.stop().then(() => {
+                isScanning = false;
+                videoContainer.style.display = 'none';
+                statusDiv.classList.remove('active');
+                scanButton.disabled = false;
+                debug('⏹️ Camera Stopped', 'User stopped scanning');
+            });
+        }
+    }
+    
+    function handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        debug('📂 File Selected', {
+            name: file.name,
+            size: `${(file.size / 1024).toFixed(2)} KB`,
+            type: file.type
+        });
+        
+        showStatus('📂 Processing image...', 'scanning');
+        
+        const html5QrCodeScanner = new Html5Qrcode("qr-video");
+        
+        html5QrCodeScanner.scanFile(file, true)
+            .then(decodedText => {
+                debug('✅ QR Found in Image', decodedText, 'success');
+                showStatus('✅ QR Code decoded!', 'success');
+                processQRCode(decodedText);
+                fileInput.value = '';
+            })
+            .catch(err => {
+                debug('❌ Image Scan Failed', err.message, 'error');
+                showStatus('❌ No QR code found in image', 'error');
+                fileInput.value = '';
+            });
+    }
+    
+    function onScanSuccess(decodedText, decodedResult) {
+        debug('📸 QR Code Detected', decodedText);
+        
+        if (isScanning) {
+            stopScanning();
+        }
+        
+        processQRCode(decodedText);
+    }
+    
+    function onScanError(errorMessage) {
+        // Ignore continuous scanning errors
+    }
+    
+    function processQRCode(decodedText) {
+        showStatus('✅ Processing...', 'success');
+        
+        try {
+            const qrData = JSON.parse(decodedText);
+            debug('✅ QR Data Parsed', qrData, 'success');
+            
+            const formData = 'qr_data=' + encodeURIComponent(decodedText);
+            debug('📤 Sending to Backend', {
+                url: '{% url "qr_scan_process" %}',
+                method: 'POST',
+                data: formData
+            });
+            
+            fetch('{% url "qr_scan_process" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            })
+            .then(response => {
+                debug('📨 Response Received', `HTTP ${response.status} ${response.statusText}`);
+                return response.json();
+            })
+            .then(data => {
+                debug('📥 Backend Response', data);
+                
+                if (data.success && data.found) {
+                    debug('✅ Item Found in Database', {
+                        model_type: data.model_type,
+                        serial_number: data.serial_number
+                    }, 'success');
+                    displayResults(data);
+                    showStatus('✅ Results loaded!', 'success');
+                } else if (data.success && !data.found) {
+                    debug('⚠️ Item Not Found', data.message, 'warning');
+                    displayResults(data);
+                    showStatus('⚠️ Item not found', 'error');
+                } else {
+                    debug('❌ Backend Error', data.error || 'Unknown error', 'error');
+                    showStatus('❌ Error: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                debug('❌ Network Error', error.message, 'error');
+                showStatus('❌ Network error', 'error');
+            });
+            
+        } catch (error) {
+            debug('❌ QR Parse Error', 'Invalid JSON format: ' + error.message, 'error');
+            showStatus('❌ Invalid QR code format', 'error');
+        }
+    }
+    
+    function showStatus(message, type) {
+        statusDiv.textContent = message;
+        statusDiv.className = 'scanner-status active ' + type;
+    }
+    
+    function displayResults(data) {
+        resultsContainer.innerHTML = '';
+        
+        if (data.found) {
+            const modelType = data.model_type.toLowerCase();
+            const qrData = data.data;
+            
+            let html = `
+                <div class="result-card ${modelType}">
+                    <div class="result-header">
+                        <h2>
+                            <span class="model-badge ${modelType}">${data.model_type}</span>
+                            <span>${qrData.serial_number || 'N/A'}</span>
+                        </h2>
+                    </div>
+                    
+                    <div class="data-grid">
+            `;
+            
+            const fieldLabels = {
+                'serial_number': 'Serial Number',
+                'model_name': 'Model Name',
+                'unit_model': 'Unit Model',
+                'company': 'Company',
+                'category': 'Category',
+                'status': 'Status',
+                'warranty_months': 'Warranty (Months)',
+                'dual_sided': 'Dual Sided',
+                'scanner_type': 'Scanner Type',
+                'part_no': 'Part Number',
+                'print_head_no': 'Print Head Number',
+                'rma_number': 'RMA Number',
+                'customer_name': 'Customer Name',
+                'trade_in_value': 'Trade-In Value',
+                'purchase_date': 'Purchase Date',
+                'warranty_expiry': 'Warranty Expiry',
+                'date_tested': 'Date Tested',
+                'date_delivered': 'Date Delivered',
+                'received_date': 'Received Date',
+                'date_received': 'Date Received',
+                'date_completed': 'Date Completed',
+                'date_processed': 'Date Processed'
+            };
+            
+            for (const [key, value] of Object.entries(qrData)) {
+                if (key !== 'model' && value) {
+                    const label = fieldLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    html += `
+                        <div class="data-field">
+                            <div class="data-field-label">${label}</div>
+                            <div class="data-field-value">${value}</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += `
+                    </div>
+                    <div class="action-buttons">
+                        <a href="${data.edit_url}" class="edit-button">✏️ Edit ${data.model_type}</a>
+                        <button type="button" class="scan-again-button" onclick="location.reload()">📷 Scan Another</button>
+                    </div>
+                </div>
+            `;
+            
+            resultsContainer.innerHTML = html;
+            debug('✅ Result Card Displayed', 'Item details shown to user', 'success');
+            
+        } else {
+            const qrData = data.data;
+            resultsContainer.innerHTML = `
+                <div class="not-found-card">
+                    <h2>⚠️ Item Not Found</h2>
+                    <p>${data.message || 'The scanned item was not found in the database.'}</p>
+                    <p style="margin-top: 15px; color: #666;">Serial Number: <strong>${qrData.serial_number || 'N/A'}</strong></p>
+                    <button type="button" class="scan-again-button" onclick="location.reload()">📷 Scan Another</button>
+                </div>
+            `;
+            debug('⚠️ Not Found Card Displayed', 'Showing error to user', 'warning');
+        }
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+})();
+</script>
+{% endblock %}
